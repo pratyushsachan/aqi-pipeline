@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Air Quality Pipeline</title>
+  <meta name="description" content="Hourly air quality for six Indian cities, collected, cleaned and stored by a small Python data pipeline.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <span class="brand">Air Quality Pipeline</span>
+      <nav aria-label="Page">
+        <a href="#pipeline">Pipeline</a>
+        <a href="/api/docs">API docs</a>
+      </nav>
+    </header>
+
+    <main id="main" aria-busy="true">
+      <div class="cities" id="cities" role="group" aria-label="Choose a city"></div>
+
+      <section class="hero" aria-labelledby="title">
+        <div class="reading">
+          <h1 id="title" class="eyebrow-free">Air quality in Delhi</h1>
+          <p class="asof" id="asof">Loading the latest reading</p>
+          <div class="aqi-line" aria-live="polite">
+            <span class="aqi-num" id="aqiNum">&ndash;</span>
+            <span class="aqi-cat" id="aqiCat"></span>
+          </div>
+          <div class="scale" id="scale" aria-hidden="true">
+            <div class="scale-bar">
+              <span style="flex:50" data-cat="good"></span>
+              <span style="flex:50" data-cat="sat"></span>
+              <span style="flex:100" data-cat="mod"></span>
+              <span style="flex:100" data-cat="poor"></span>
+              <span style="flex:100" data-cat="vpoor"></span>
+              <span style="flex:100" data-cat="severe"></span>
+              <i class="marker" id="marker"></i>
+            </div>
+            <div class="scale-ticks">
+              <span style="left:0%">0</span>
+              <span style="left:10%">50</span>
+              <span style="left:20%">100</span>
+              <span style="left:40%">200</span>
+              <span style="left:60%">300</span>
+              <span style="left:80%">400</span>
+              <span style="left:100%">500</span>
+            </div>
+          </div>
+        </div>
+
+        <dl class="pollutants" id="pollutants"></dl>
+      </section>
+
+      <div class="notice" id="notice" role="status" hidden></div>
+
+      <section class="block" aria-labelledby="trend-h">
+        <h2 id="trend-h">Last 72 hours</h2>
+        <p class="sub">Hourly AQI. The shaded bands are the official categories, from Good at the bottom to Severe at the top.</p>
+        <div class="chart" id="chart"></div>
+      </section>
+
+      <section class="block" aria-labelledby="daily-h">
+        <h2 id="daily-h">Day by day</h2>
+        <p class="sub">The same readings, summed up per day with SQL. Today only counts the hours so far.</p>
+        <div class="table-scroll">
+          <table id="daily">
+            <thead>
+              <tr>
+                <th scope="col">Day</th>
+                <th scope="col">Average AQI</th>
+                <th scope="col" class="num">Worst hour</th>
+                <th scope="col" class="num">Peak PM2.5</th>
+                <th scope="col" class="num">Average PM2.5</th>
+                <th scope="col" class="num">Average PM10</th>
+                <th scope="col" class="num">Hours</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="block" id="pipeline" aria-labelledby="pipe-h">
+        <h2 id="pipe-h">How this data got here</h2>
+        <p class="sub">A small Python pipeline fetches the readings, removes bad rows, checks the result and saves it to a database. Run it yourself and watch each step.</p>
+
+        <div class="run-row">
+          <button type="button" class="btn" id="runBtn">Run pipeline for Delhi</button>
+          <p class="run-status" id="runStatus" aria-live="polite"></p>
+        </div>
+
+        <ol class="stages" id="stages">
+          <li class="stage" data-stage="extract">
+            <h3>Extract</h3>
+            <p class="count">&ndash;</p>
+            <p class="label">rows fetched</p>
+            <p class="detail"></p>
+          </li>
+          <li class="stage" data-stage="transform">
+            <h3>Transform</h3>
+            <p class="count">&ndash;</p>
+            <p class="label">rows kept</p>
+            <p class="detail"></p>
+          </li>
+          <li class="stage" data-stage="quality">
+            <h3>Check</h3>
+            <p class="count">&ndash;</p>
+            <p class="label">checks passed</p>
+            <p class="detail"></p>
+          </li>
+          <li class="stage" data-stage="load">
+            <h3>Load</h3>
+            <p class="count">&ndash;</p>
+            <p class="label">rows saved</p>
+            <p class="detail"></p>
+          </li>
+        </ol>
+
+        <ul class="checks" id="checks" aria-label="Quality check results"></ul>
+        <p class="idem">Loading uses an upsert on city and hour, so running the pipeline again updates rows instead of duplicating them.</p>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <p>Readings come from the <a href="https://open-meteo.com/en/docs/air-quality-api">Open-Meteo Air Quality API</a> (CC BY 4.0). AQI uses Indian CPCB breakpoints, applied to hourly values, so treat it as an estimate rather than the official figure.</p>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
